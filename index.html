@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Music Player</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #0b0b0b; color: #eee; text-align: center; padding: 20px; margin: 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; max-width: 1100px; margin: 20px auto 250px auto; }
+        .card { background: #1a1a1a; border: 2px solid #333; border-radius: 12px; padding: 15px; cursor: pointer; transition: 0.2s; }
+        .card:hover { border-color: #ff0000; background: #222; transform: translateY(-5px); }
+        .card.active { border-color: #00ff00; background: #222; box-shadow: 0 0 15px rgba(0,255,0,0.2); }
+        .flag { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; pointer-events: none; }
+        .name { display: block; margin-top: 10px; font-weight: bold; pointer-events: none; }
+        #player-wrap { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 320px; height: 180px; background: #000; border: 2px solid #444; border-radius: 10px; z-index: 999; overflow: hidden; }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+    <h1>World Music Player</h1>
+    <p>Seleziona una bandiera per avviare il loop</p>
+    
+    <div class="grid" id="grid"></div>
+
+    <div id="player-wrap">
+        <div style="padding-top: 70px; color: #444;">In attesa...</div>
+    </div>
+
+    <script>
+        const data = [
+            { n: "USA", id: "MUx5Vu2XRqA", f: "us" },
+            { n: "Giappone", id: "lyieFu7BnHE", f: "jp" },
+            { n: "Olanda", id: "yKbKl8LIWNU", f: "nl" },
+            { n: "Spagna", id: "5OX6qMRGd2I", f: "es" },
+            { n: "Cina", id: "UFQkmCDa93o", f: "cn" },
+            { n: "Australia", id: "kXnBzYxmBtY", f: "au" },
+            { n: "Brasile", id: "x22ZxVFTYt0", f: "br" },
+            { n: "Colombia", id: "2jllA0ybHYc", f: "co" },
+            { n: "Romania", id: "LuxvfYAicVU", f: "ro" },
+            { n: "Francia", id: "81J56YChYo4", f: "fr" },
+            { n: "Val di Susa", id: "5Aau-VdKfKk", url: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Flag_of_Piedmont.svg/320px-Flag_of_Piedmont.svg.png" },
+            { n: "Sudamerica", id: "iDKKHRnMMiU", f: "ec" },
+            { n: "Perù", id: "98UvCwj17BU", f: "pe" },
+            { n: "Sicilia", id: "Vwsj-i6WWV4", url: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Sicilia_Flag.svg/320px-Sicilia_Flag.svg.png" },
+            { n: "Italia", id: "TkOzj4uxeUI", f: "it" },
+            { n: "Argentina", id: "0UHy4tRcLvk", f: "ar" },
+            { n: "Norvegia", id: "DbfAfGhOUQA", f: "no" },
+            { n: "Libano", id: "68jYr3Bydl0", f: "lb" }
+        ];
+
+        const grid = document.getElementById('grid');
+        let current = null;
+
+        data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            const img = item.url ? item.url : `https://flagcdn.com/w320/${item.f}.png`;
+            card.innerHTML = `<img src="${img}" class="flag"><span class="name">${item.n}</span>`;
+            
+            card.onclick = () => {
+                if(current) current.classList.remove('active');
+                card.classList.add('active');
+                current = card;
+                
+                // Generazione iframe con parametri di sicurezza extra
+                const origin = window.location.origin;
+                document.getElementById('player-wrap').innerHTML = `
+                    <iframe 
+                        src="https://www.youtube.com/embed/${item.id}?autoplay=1&loop=1&playlist=${item.id}&origin=${origin}&rel=0" 
+                        allow="autoplay; encrypted-media">
+                    </iframe>`;
+            };
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+</html>
